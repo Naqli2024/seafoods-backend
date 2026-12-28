@@ -35,6 +35,8 @@ app.use("/api/monthly-rates", require("./routes/monthlyRateRoutes"));
 app.use("/api/purchase-lots", require("./routes/purchaseLotRoutes"));
 app.use("/api/vendor-payouts", require("./routes/vendorPayoutRoutes"));
 app.use("/api/vendor-summary", require("./routes/vendorSummaryRoutes"));
+app.use("/api/batches", require("./routes/batchRoutes"));
+app.use("/api/notifications", require("./routes/notificationRoutes"));
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
