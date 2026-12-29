@@ -21,6 +21,19 @@ const doorLogSchema = new mongoose.Schema(
   { _id: true }
 );
 
+const tempLogSchema = new mongoose.Schema(
+  {
+    tempC: { type: Number, required: true },
+    state: {
+      type: String,
+      enum: ["Normal", "Deviation", "Recovering"],
+      default: "Normal",
+    },
+    recordedAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const coldChamberSchema = new mongoose.Schema(
   {
     tenantId: { type: String, required: true, index: true },
@@ -34,6 +47,8 @@ const coldChamberSchema = new mongoose.Schema(
     powerKwhToday: { type: Number, default: 0 },
     alerts: [alertLogSchema],
     doorLogs: [doorLogSchema],
+    powerCostPerKwh: { type: Number, default: 10 }, // e.g. ₹10/kWh or tenant rate
+    tempLogs: [tempLogSchema],
   },
   { timestamps: true }
 );

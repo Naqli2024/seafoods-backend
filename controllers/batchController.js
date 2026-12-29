@@ -1,5 +1,6 @@
 const Batch = require("../models/Batch");
 const PurchaseLot = require("../models/PurchaseLot");
+const VendorSlip = require("../models/VendorSlip");
 const { pushNotification } = require("./notificationController");
 
 const makeNextCode = async (tenantId, field, prefix) => {
@@ -94,6 +95,18 @@ const createReceivingSlip = async (req, res) => {
       },
       createdBy: req.user.id,
     });
+
+    let linkedVendorSlip = null;
+    if (purchaseLotId) {
+      linkedVendorSlip = await VendorSlip.findOneAndUpdate(
+        {
+          tenantId: req.user.tenantId,
+          purchaseLotId,
+        },
+        { $set: { batchCode } },
+        { new: true }
+      );
+    }
 
     const notification = await pushNotification({
       req,

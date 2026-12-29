@@ -313,9 +313,32 @@ const logChamberTelemetry = async (req, res) => {
     });
     if (!chamber) return res.status(404).json({ message: "Chamber not found" });
 
-    if (currentTempC !== undefined) chamber.currentTempC = Number(currentTempC);
-    if (powerKwhToday !== undefined)
-      chamber.powerKwhToday = Number(powerKwhToday);
+    if (currentTempC !== undefined && currentTempC !== null && currentTempC !== "") {
+      const nextTemp = Number(currentTempC);
+      if (Number.isNaN(nextTemp)) {
+        return res.status(400).json({ message: "currentTempC must be a valid number" });
+      }
+
+      const prevTemp = chamber.currentTempC;
+      chamber.currentTempC = nextTemp;
+
+      let state = "Normal";
+      if (nextTemp > chamber.targetTempC + 1) state = "Deviation";
+      else if (prevTemp > chamber.targetTempC + 1) state = "Recovering";
+
+      chamber.tempLogs.push({ tempC: nextTemp, state, recordedAt: new Date() });
+      if (chamber.tempLogs.length > 96) {
+        chamber.tempLogs = chamber.tempLogs.slice(-96);
+      }
+    }
+
+    if (powerKwhToday !== undefined && powerKwhToday !== null && powerKwhToday !== "") {
+      const nextPower = Number(powerKwhToday);
+      if (Number.isNaN(nextPower) || nextPower < 0) {
+        return res.status(400).json({ message: "powerKwhToday must be a non-negative number" });
+      }
+      chamber.powerKwhToday = nextPower;
+    }
 
     let alertTriggered = false;
     if (chamber.currentTempC > chamber.targetTempC + 1) {
@@ -363,10 +386,30 @@ const logChamberTelemetry = async (req, res) => {
   }
 };
 
+// PATCH /api/batches/cold-storage/:code/alerts/:alertId/resolve
+const resolveChamberAlert = async (req, res) => {
+  const chamber = await ColdChamber.findOne({
+    tenantId: req.user.tenantId,
+    code: req.params.code.toUpperCase(),
+  });
+  if (!chamber) return res.status(404).json({ message: "Chamber not found" });
+
+  const alert = chamber.alerts.id(req.params.alertId);
+  if (!alert) return res.status(404).json({ message: "Alert not found" });
+
+  alert.status = "Resolved";
+  const mins = Math.max(1, Math.round((Date.now() - new Date(alert.loggedAt)) / 60000));
+  alert.durationText = mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`;
+
+  await chamber.save();
+  return res.json({ chamber });
+};
+
 module.exports = {
   getWarehouseSummary,
   savePutawaySlip,
   saveDispatchSlip,
   getColdStorageSummary,
   logChamberTelemetry,
+  resolveChamberAlert
 };

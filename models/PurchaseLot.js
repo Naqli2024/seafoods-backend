@@ -5,11 +5,8 @@ const purchaseLotSchema = new mongoose.Schema(
     tenantId: { type: String, required: true, index: true },
     facilityId: { type: String, default: "PLANT-01" },
 
-    // e.g. "PL-0312"
-    lotCode: { type: String, required: true, trim: true },
-
-    // e.g. "2026-12-24"
-    purchaseDate: { type: String, required: true, index: true },
+    lotCode: { type: String, required: true, trim: true }, // e.g. "PL-0001"
+    purchaseDate: { type: String, required: true, index: true }, // e.g. "2026-12-29"
 
     vendorId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -18,17 +15,21 @@ const purchaseLotSchema = new mongoose.Schema(
       index: true,
     },
 
-    // e.g. "Vannamei", "Tiger Prawn", "Squid", "Cuttlefish"
     product: { type: String, required: true, trim: true },
-
     quantityKg: { type: Number, required: true, min: 0 },
     ratePerKg: { type: Number, required: true, min: 0 },
     benchmarkPerKg: { type: Number, required: true, min: 0 },
 
-    // Computed server-side for consistent tables & KPIs
     variancePct: { type: Number, default: 0 },
     amount: { type: Number, default: 0 },
-    savingOrExcess: { type: Number, default: 0 }, // positive = saving vs benchmark, negative = excess
+    savingOrExcess: { type: Number, default: 0 },
+
+    arrival: { type: String, default: "Today", trim: true },
+    status: {
+      type: String,
+      enum: ["Open", "Received"],
+      default: "Open",
+    },
 
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },

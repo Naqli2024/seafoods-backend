@@ -28,6 +28,7 @@ const {
   saveDispatchSlip,
   getColdStorageSummary,
   logChamberTelemetry,
+  resolveChamberAlert,
 } = require("../controllers/warehouseController");
 
 //Receiving
@@ -157,6 +158,12 @@ router.post(
   protect,
   authorize("Owner", "Plant"),
   logChamberTelemetry,
+);
+router.patch(
+  "/cold-storage/:code/alerts/:alertId/resolve",
+  protect,
+  authorize("Owner", "Plant"),
+  resolveChamberAlert
 );
 
 module.exports = router;

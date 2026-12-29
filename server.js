@@ -29,6 +29,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/dashboard", require("./routes/ceoDashboardRoutes"));
 app.use("/api/vendors", vendorRoutes);
 app.use("/api/vendor-rates", require("./routes/dailyRateRoutes"));
 app.use("/api/monthly-rates", require("./routes/monthlyRateRoutes"));
@@ -36,6 +37,9 @@ app.use("/api/purchase-lots", require("./routes/purchaseLotRoutes"));
 app.use("/api/vendor-payouts", require("./routes/vendorPayoutRoutes"));
 app.use("/api/vendor-summary", require("./routes/vendorSummaryRoutes"));
 app.use("/api/batches", require("./routes/batchRoutes"));
+app.use("/api/export-orders", require("./routes/exportOrderRoutes"));
+app.use("/api/gate-pass", require("./routes/gatePassRoutes"));
+app.use("/api/zone-map", require("./routes/zoneMapRoutes"));
 app.use("/api/notifications", require("./routes/notificationRoutes"));
 
 app.use((req, res) => {
